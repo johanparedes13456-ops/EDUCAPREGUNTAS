@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Educativo - EDUCAPREGUNTAS</title>
+    <!-- Importar la fuente Poppins desde Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Carga de Tailwind CSS para estilos modernos y responsivos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuración de fuente y fondo ÉPICO */
+        body {
+            /* Usar Poppins para una apariencia más elegante */
+            font-family: 'Poppins', sans-serif;
+            /* Degradado de fondo vibrante: Púrpura oscuro a Azul vibrante */
+            background: linear-gradient(135deg, #1f2937 0%, #4c1d95 100%); /* Slate-800 a Violet-800 */
+            min-height: 100vh;
+        }
+
+        /* Degradado para el texto del título */
+        .epic-title {
+            background-image: linear-gradient(45deg, #8B5CF6, #06B6D4); /* Violeta a Cian */
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 900;
+        }
+
+        /* Estilo para el botón de respuesta y acciones */
+        .answer-button {
+            transition: all 0.2s ease-in-out;
+            border: 2px solid transparent;
+        }
+        .answer-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -5px rgba(139, 92, 246, 0.4); /* Sombra morada de impacto */
+        }
+        
+        /* Estilo para el botón de acción principal (Start, Next) con gradiente */
+        .main-action-button {
+            background-image: linear-gradient(90deg, #6366F1, #8B5CF6); /* Índigo a Violeta */
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.5); /* Sombra índigo */
+            color: white;
+            font-weight: bold;
+        }
+        .main-action-button:hover {
+             background-image: linear-gradient(90deg, #4F46E5, #7C3AED);
+        }
+
+        /* Clase para el estado de respuesta correcta (verde intenso) */
+        .correct {
+            background-color: #10B981 !important; /* Tailwind green-500 */
+            color: white !important;
+        }
+        /* Clase para el estado de respuesta incorrecta (rojo intenso) */
+        .incorrect {
+            background-color: #EF4444 !important; /* Tailwind red-500 */
+            color: white !important;
+        }
+        /* Esconder las vistas por defecto */
+        #quiz-container, #results-container {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <!-- Contenedor Principal Centrado - Ahora con color sutil en el fondo -->
+    <div id="main-app" class="w-full max-w-lg bg-gradient-to-t from-gray-50 to-white rounded-3xl shadow-2xl p-6 md:p-8 lg:p-10 transform transition duration-500 border border-purple-200">
+
+        <!-- 1. PÁGINA DE BIENVENIDA (VIEW 1) -->
+        <div id="welcome-container" class="text-center">
+            <!-- Título con tamaño ajustado (text-4xl) y espaciado mejorado -->
+            <h1 class="epic-title text-4xl mb-6 tracking-tight">
+                EDUCAPREGUNTAS
+            </h1>
+            <p class="text-lg text-gray-600 mb-8 border-b pb-4">
+                ¡Bienvenido/a al reto de conocimiento esencial para el educador moderno!
+            </p>
+
+            <!-- Área de Datos Personales/Misión -->
+            <div class="bg-indigo-50 p-6 rounded-xl shadow-xl mb-10 border-t-8 border-indigo-500">
+                <h2 class="text-2xl font-bold text-indigo-800 mb-4 flex items-center justify-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.495 9.155 5 7.5 5S4.168 5.495 3 6.253v13C4.168 18.495 5.845 18 7.5 18s3.332.495 4.5 1.253m0-13C13.168 5.495 14.845 5 16.5 5s3.332.495 4.5 1.253v13C19.832 18.495 18.155 18 16.5 18s-3.332.495-4.5 1.253"></path></svg>
+                    Nuestra Misión / Mis Datos
+                </h2>
+                <!-- Subtítulos de Misión y Creado por resaltados y sin asteriscos -->
+                <p class="text-gray-700 text-left text-base mb-3">
+                    <span class="font-extrabold text-indigo-900 mr-2 text-lg inline-block w-24">Misión:</span>
+                    Brindar herramientas de conocimiento pedagogico a los estudiantes de la Carrera Ciencias de la Educacion de la Universidad Publica de El Alto.
+                </p>
+                <!-- **Nuevos Datos Agregados** -->
+                <p class="text-gray-700 text-left text-base mb-3">
+                    <span class="font-extrabold text-indigo-900 mr-2 text-lg inline-block w-24">Docente:</span>
+                    Lic. Silvia Nancy Choque
+                </p>
+                <p class="text-gray-700 text-left text-base mb-3">
+                    <span class="font-extrabold text-indigo-900 mr-2 text-lg inline-block w-24">Curso:</span>
+                    4MD
+                </p>
+                <!-- Creado por al final -->
+                <p class="text-gray-700 text-left mt-3 text-base">
+                    <span class="font-extrabold text-indigo-900 mr-2 text-lg inline-block w-24">Creado por:</span>
+                    Johan Junior Paredes Rodrigo
+                </p>
+            </div>
+
+            <button onclick="startQuiz()" class="main-action-button answer-button w-full py-4 px-6 rounded-2xl text-xl">
+                ¡Empezar el Reto!
+            </button>
+        </div>
+
+        <!-- 2. CONTENEDOR DEL QUIZ (VIEW 2) -->
+        <div id="quiz-container">
+            <h2 class="text-3xl font-extrabold text-gray-800 mb-6 text-center">
+                Pregunta <span id="current-question-number" class="text-purple-600">1</span> de <span id="total-questions-number" class="text-purple-600"></span>
+            </h2>
+
+            <!-- Indicador de Tema y Puntuación -->
+            <div class="flex justify-between items-center mb-6 text-sm font-medium">
+                <span id="current-topic" class="bg-teal-100 text-teal-800 px-4 py-2 rounded-full shadow-md"></span>
+                <span class="text-indigo-600 font-bold text-lg">Puntuación: <span id="current-score" class="text-indigo-800 text-xl">0</span></span>
+            </div>
+
+            <!-- Pregunta -->
+            <p id="question-text" class="text-xl font-semibold text-gray-900 mb-8 p-5 bg-purple-50 rounded-xl shadow-inner border-l-4 border-purple-500">
+                <!-- El texto de la pregunta se inyectará aquí -->
+            </p>
+
+            <!-- Opciones de Respuesta -->
+            <div id="options-container" class="space-y-4">
+                <!-- Los botones de opciones se inyectarán aquí -->
+            </div>
+            
+            <!-- Botón para continuar (oculto hasta que se responde) -->
+            <button id="next-button" onclick="loadNextQuestion()" class="mt-8 w-full py-4 px-6 rounded-2xl text-lg main-action-button answer-button" style="display: none;">
+                Siguiente Pregunta
+            </button>
+        </div>
+
+        <!-- 3. CONTENEDOR DE RESULTADOS (VIEW 3) -->
+        <div id="results-container" class="text-center">
+            <h2 class="text-5xl font-extrabold text-purple-600 mb-6">
+                ¡Reto Completado!
+            </h2>
+            <div class="bg-teal-100 p-8 rounded-2xl mb-8 shadow-xl border-t-4 border-teal-500">
+                <p class="text-7xl font-black text-teal-700" id="final-score-display">0</p>
+                <p class="text-2xl text-teal-800 font-semibold mt-2">Puntos Obtenidos</p>
+            </div>
+
+            <p id="feedback-message" class="text-lg text-gray-700 mb-10 p-3">
+                <!-- Mensaje de feedback según el puntaje -->
+            </p>
+
+            <button onclick="restartQuiz()" class="w-full py-4 px-6 rounded-2xl text-lg main-action-button answer-button">
+                Volver a Empezar
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Configuración de la aplicación
+        // Se ajusta el número de preguntas a 10
+        const QUESTIONS_TO_ASK = 10; 
+
+        // Datos del Quiz (Preguntas de Educación, Ciencia y Pedagogía)
+        const allQuestions = [
+            // --- Pedagogía y Teorías Educativas (Básicas) ---
+            {
+                question: "¿Qué teórico propuso el concepto de 'Andragogía', la enseñanza dirigida específicamente a adultos?",
+                options: ["Jean Piaget", "Maria Montessori", "Malcolm Knowles", "Paulo Freire"],
+                answer: "Malcolm Knowles",
+                topic: "Pedagogía"
+            },
+            {
+                question: "¿Cuál es el principal objetivo de la 'Zona de Desarrollo Próximo' (ZDP) según el psicólogo Vygotsky?",
+                options: ["Evaluación sumativa", "Aprendizaje autónomo", "Mediación y apoyo del tutor", "Memorización de datos"],
+                answer: "Mediación y apoyo del tutor",
+                topic: "Educación"
+            },
+            {
+                question: "¿Qué modelo educativo se centra en que el estudiante es un agente activo que construye su propio conocimiento ('aprender haciendo')?",
+                options: ["Conductismo", "Constructivismo", "Transmisionismo", "Cognitivismo"],
+                answer: "Constructivismo",
+                topic: "Pedagogía"
+            },
+            
+            // --- PREGUNTAS MÁS FÁCILES Y FUNDAMENTALES ---
+            {
+                question: "¿Quién clasificó el desarrollo de los niños en cuatro etapas principales, como la sensorio-motriz y la preoperacional?",
+                options: ["Burrhus Skinner", "Jean Piaget", "John Dewey", "Lev Vygotsky"],
+                answer: "Jean Piaget",
+                topic: "Pedagogía"
+            },
+            {
+                question: "¿Qué tipo de evaluación se realiza al **final** de una unidad o curso para determinar el nivel de logro y asignar una calificación?",
+                options: ["Evaluación Diagnóstica", "Evaluación Formativa", "Evaluación Sumativa", "Evaluación Participativa"],
+                answer: "Evaluación Sumativa",
+                topic: "Educación"
+            },
+            {
+                question: "¿Cuál es la etapa superior de la Taxonomía de Bloom en el dominio cognitivo, que implica crear un nuevo producto o punto de vista?",
+                options: ["Analizar", "Comprender", "Aplicar", "Crear"],
+                answer: "Crear",
+                topic: "Pedagogía"
+            },
+            {
+                question: "¿Qué autor filosófico es famoso por la frase 'tabula rasa', que significa que la mente es una 'pizarra en blanco' al nacer?",
+                options: ["Sócrates", "Aristóteles", "John Locke", "Immanuel Kant"],
+                answer: "John Locke",
+                topic: "Educación"
+            },
+            {
+                question: "¿Cuál es el objetivo principal de la educación inicial o preescolar para los niños de 3 a 5 años?",
+                options: ["Enseñar cálculo avanzado", "Desarrollo integral, socialización y habilidades motoras", "Prepararlos únicamente para la lectura", "Memorizar capitales del mundo"],
+                answer: "Desarrollo integral, socialización y habilidades motoras",
+                topic: "Pedagogía"
+            },
+            // --- Ciencia y Cultura General ---
+            {
+                question: "¿Qué científico es conocido por la teoría de la evolución de las especies por selección natural?",
+                options: ["Gregor Mendel", "Louis Pasteur", "Charles Darwin", "Marie Curie"],
+                answer: "Charles Darwin",
+                topic: "Ciencia"
+            },
+            {
+                question: "¿Cuál de los siguientes es un principio fundamental del método científico y la investigación?",
+                options: ["Dogmatismo", "Verificación y experimentación", "Subjetividad personal", "Adivinación"],
+                answer: "Verificación y experimentación",
+                topic: "Ciencia"
+            },
+            {
+                question: "¿Qué elemento es crucial para la plasticidad cerebral y la consolidación de la memoria en el proceso de aprendizaje?",
+                options: ["Consumo de azúcar", "Sueño REM adecuado", "Escuchar música clásica", "Uso intensivo de la tecnología"],
+                answer: "Sueño REM adecuado",
+                topic: "Ciencia"
+            },
+            {
+                question: "¿Quién es considerado el 'padre de la educación pública' en América, promotor de la escuela primaria obligatoria?",
+                options: ["Simón Bolívar", "Domingo Faustino Sarmiento", "José Martí", "Benito Juárez"],
+                answer: "Domingo Faustino Sarmiento",
+                topic: "Educación"
+            },
+            {
+                question: "¿Cuál es el propósito principal de la Evaluación Formativa continua en el aula?",
+                options: ["Asignar una nota final", "Certificar conocimientos", "Mejorar y regular el proceso de enseñanza-aprendizaje", "Clasificar a los estudiantes"],
+                answer: "Mejorar y regular el proceso de enseñanza-aprendizaje",
+                topic: "Pedagogía"
+            },
+            {
+                question: "¿Qué término describe la capacidad de identificar, comprender y gestionar las propias emociones y las de los demás?",
+                options: ["Inteligencia Lógica", "Inteligencia Emocional", "Coeficiente Intelectual", "Inteligencia Espacial"],
+                answer: "Inteligencia Emocional",
+                topic: "Educación"
+            },
+            {
+                question: "¿Quién desarrolló la teoría de que existen múltiples tipos de inteligencia (lingüística, musical, kinestésica, etc.) y no solo una?",
+                options: ["Daniel Goleman", "Howard Gardner", "Jerome Bruner", "Benjamin Bloom"],
+                answer: "Howard Gardner",
+                topic: "Pedagogía"
+            }
+        ];
+
+        // Variables de Estado
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        // Referencias a elementos del DOM
+        const welcomeContainer = document.getElementById('welcome-container');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const currentScoreDisplay = document.getElementById('current-score');
+        const currentQNumDisplay = document.getElementById('current-question-number');
+        const totalQNumDisplay = document.getElementById('total-questions-number');
+        const finalScoreDisplay = document.getElementById('final-score-display');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const currentTopic = document.getElementById('current-topic');
+
+
+        /**
+         * Selecciona un subconjunto aleatorio de preguntas para el quiz.
+         */
+        function selectRandomQuestions() {
+            // Mezcla el array de todas las preguntas
+            const shuffled = [...allQuestions].sort(() => 0.5 - Math.random());
+            // Selecciona solo las primeras N preguntas
+            currentQuestions = shuffled.slice(0, QUESTIONS_TO_ASK);
+            totalQNumDisplay.textContent = QUESTIONS_TO_ASK;
+        }
+
+        /**
+         * Inicializa el quiz, oculta la bienvenida y muestra el contenedor de preguntas.
+         */
+        function startQuiz() {
+            score = 0;
+            currentQuestionIndex = 0;
+            isAnswered = false;
+            currentScoreDisplay.textContent = score;
+
+            selectRandomQuestions();
+
+            welcomeContainer.style.display = 'none';
+            quizContainer.style.display = 'block';
+            resultsContainer.style.display = 'none';
+
+            loadQuestion();
+        }
+
+        /**
+         * Carga la pregunta actual en la interfaz.
+         */
+        function loadQuestion() {
+            // Muestra el número de pregunta actual (empezando en 1)
+            currentQNumDisplay.textContent = currentQuestionIndex + 1;
+            nextButton.style.display = 'none';
+            isAnswered = false;
+            optionsContainer.innerHTML = ''; // Limpia las opciones anteriores
+
+            if (currentQuestionIndex >= currentQuestions.length) {
+                showResults();
+                return;
+            }
+
+            const q = currentQuestions[currentQuestionIndex];
+            questionText.textContent = q.question;
+            currentTopic.textContent = `Tema: ${q.topic}`;
+
+            // Mezcla las opciones para que el orden no siempre sea el mismo
+            const shuffledOptions = [...q.options].sort(() => 0.5 - Math.random());
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                // Botones de respuesta con fondo claro y borde sutil
+                button.className = 'answer-button w-full py-3 px-4 bg-gray-100 text-gray-800 rounded-xl text-left hover:bg-purple-100 transition font-medium text-base border-purple-300 border';
+                button.onclick = () => checkAnswer(button, option, q.answer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        /**
+         * Verifica la respuesta seleccionada.
+         * @param {HTMLElement} selectedButton - El botón que el usuario presionó.
+         * @param {string} selectedOption - El texto de la opción seleccionada.
+         * @param {string} correctAnswer - La respuesta correcta de la pregunta.
+         */
+        function checkAnswer(selectedButton, selectedOption, correctAnswer) {
+            if (isAnswered) return; // Evita doble click
+
+            isAnswered = true;
+            nextButton.style.display = 'block';
+
+            // Deshabilita todos los botones de opción
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                
+                if (button.textContent === correctAnswer) {
+                    // Resalta siempre la correcta
+                    button.classList.add('correct');
+                    button.classList.remove('bg-gray-100', 'hover:bg-purple-100', 'border');
+                } else if (button.textContent === selectedOption) {
+                    // Resalta la incorrecta si fue seleccionada
+                    button.classList.add('incorrect');
+                    button.classList.remove('bg-gray-100', 'hover:bg-purple-100', 'border');
+                }
+            });
+
+            // Lógica de puntuación
+            if (selectedOption === correctAnswer) {
+                score++;
+                currentScoreDisplay.textContent = score;
+            }
+        }
+
+        /**
+         * Pasa a la siguiente pregunta o muestra los resultados.
+         */
+        function loadNextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        /**
+         * Muestra la pantalla final de resultados.
+         */
+        function showResults() {
+            quizContainer.style.display = 'none';
+            resultsContainer.style.display = 'block';
+
+            finalScoreDisplay.textContent = `${score} / ${QUESTIONS_TO_ASK}`;
+            
+            // Lógica para el mensaje de feedback
+            let percentage = (score / QUESTIONS_TO_ASK) * 100;
+            let message = '';
+
+            if (percentage === 100) {
+                message = "¡Felicidades! Tienes un conocimiento sobresaliente en educación y pedagogía. ¡Tu emprendimiento tiene una base sólida!";
+            } else if (percentage >= 80) {
+                message = "Excelente trabajo. Tu puntaje demuestra un dominio muy bueno de los conceptos clave. ¡Sigue así!";
+            } else if (percentage >= 50) {
+                message = "Buen inicio. Hay áreas de oportunidad para reforzar, especialmente en [Ciencia/Pedagogía]. ¡El conocimiento es la mejor inversión!";
+            } else {
+                message = "No te preocupes. Este quiz es un punto de partida. Usa esto como motivación para profundizar en tu conocimiento educativo. ¡A seguir aprendiendo!";
+            }
+
+            feedbackMessage.textContent = message;
+        }
+
+        /**
+         * Vuelve a la pantalla de bienvenida.
+         */
+        function restartQuiz() {
+            welcomeContainer.style.display = 'block';
+            quizContainer.style.display = 'none';
+            resultsContainer.style.display = 'none';
+        }
+
+        // Asegurarse de que el inicio sea la página de bienvenida al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+             restartQuiz(); // Llama a restart para asegurar que la vista inicial sea la de bienvenida
+        });
+    </script>
+</body>
+</html>
